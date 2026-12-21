@@ -32,6 +32,9 @@ public final class Documents {
     private static final Pattern LINK =
             Pattern.compile("\\[([^\\]]+)\\]\\(([^)]+)\\)");
 
+    /** A Markdown link reference definition: a label, then its target. */
+    private static final Pattern DEFINITION = Pattern.compile("\\[[^\\]]+\\]: \\S+");
+
     private Documents() {
     }
 
@@ -69,7 +72,8 @@ public final class Documents {
      * Every line of prose past {@code width} characters.
      *
      * <p>What a writer cannot wrap is left: a table row, an indented block,
-     * a fenced block, a line with a link in it, and a line with a bare URL.
+     * a fenced block, a line with a link in it, a link reference
+     * definition, and a line with a bare URL.
      */
     public static List<String> wide(List<Path> documents, int width)
             throws IOException {
@@ -84,7 +88,8 @@ public final class Documents {
                     continue;
                 }
                 if (fenced || line.startsWith("|") || line.startsWith("    ")
-                        || line.contains("](") || line.contains("<https://")) {
+                        || line.contains("](") || line.contains("<https://")
+                        || DEFINITION.matcher(line).matches()) {
                     continue;
                 }
                 if (line.length() > width) {
